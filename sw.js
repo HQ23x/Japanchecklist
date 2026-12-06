@@ -1,10 +1,21 @@
 const scope=self.registration.scope;
 const prefix='japan-trip:'+scope+':';
-const cacheName=prefix+'v3';
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(['./index.html','./manifest.webmanifest','./japan-torii-180.png','./japan-torii-192.png','./japan-torii-512.png']))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+const version=prefix+'v5';
+const files=['index.html','manifest.webmanifest','japan-torii-180.png','japan-torii-192.png','japan-torii-512.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(version);
+ await cache.addAll(files.map(file=>new Request(new URL(file,scope),{cache:'reload'})));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await Promise.all((await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})()));
 self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET'||!event.request.url.startsWith(scope))return;
- if(event.request.mode==='navigate'){event.respondWith(fetch(event.request).catch(()=>caches.open(cacheName).then(cache=>cache.match(new URL('index.html',scope)))));return;}
- event.respondWith(caches.open(cacheName).then(cache=>cache.match(event.request)).then(hit=>hit||fetch(event.request)));
+ const req=event.request;if(req.method!=='GET')return;
+ if(req.url.startsWith(scope)){
+ event.respondWith((async()=>{const cache=await caches.open(version);return await cache.match(req.mode==='navigate'?new URL('index.html',scope):req)||fetch(req)})());
+ }else if(req.destination==='image'&&['upload.wikimedia.org','tokyolocalguide.com'].includes(new URL(req.url).hostname)){
+ event.respondWith((async()=>{const cache=await caches.open(version);const hit=await cache.match(req);if(hit)return hit;const res=await fetch(req);if(res.ok||res.type==='opaque')await cache.put(req,res.clone());return res})());
+ }
 });
