@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix='japan-trip:'+scope+':';
-const version=prefix+'v7';
+const version=prefix+'v8';
 const tilesCache=prefix+'tiles';
 const files=['index.html','manifest.webmanifest','japan-torii-180.png','japan-torii-192.png','japan-torii-512.png'];
 const imageHosts=['upload.wikimedia.org','tokyolocalguide.com'];
@@ -34,7 +34,7 @@ self.addEventListener('fetch',event=>{
   return;
  }
  // Map tiles: cache as you browse so viewed areas work offline
- if(url.hostname.endsWith('basemaps.cartocdn.com')){
+ if(url.hostname==='tile.openstreetmap.org'){
   event.respondWith((async()=>{const cache=await caches.open(tilesCache);const hit=await cache.match(req);
    const net=fetch(req).then(async res=>{if(res.ok||res.type==='opaque'){await cache.put(req,res.clone());trim(cache)}return res}).catch(()=>hit);
    return hit||net})());

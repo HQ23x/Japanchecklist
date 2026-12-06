@@ -801,6 +801,7 @@ select.pill{border:1px solid var(--line);background:var(--panel);border-radius:1
 .mapbar{display:flex;gap:8px;align-items:center;margin:10px 0}
 #leaflet{height:calc(100dvh - 300px);min-height:360px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--tint);z-index:0}
 .leaflet-container{font:inherit;background:var(--tint)}
+.darktiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
 .pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c,#555);border:2px solid #fff;box-shadow:0 2px 6px #0005}
 .pin span{transform:rotate(45deg);font-size:13px;line-height:1;color:#fff;font-weight:700}
 .pin.done{filter:grayscale(.7);opacity:.6}
@@ -926,7 +927,7 @@ body:not([data-view=explore]) .fab{display:none}
 <div class="row"><button class="btn" id="saveCopy"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Download backup copy</button>
 <a class="btn ghost" href="https://share.google/L7N5xZ8Wz1lft4W3A" target="_blank" rel="noopener">Original Google list ↗</a></div>
 <p class="fine" id="offline" role="status">Checking offline access…</p></fieldset>
-<p class="fine">Dietary notes come from your original list. Confirm halal details with the branch. Map data © OpenStreetMap contributors, © CARTO. City photography via Unsplash; other photo credits are shown on each photo.</p>
+<p class="fine">Dietary notes come from your original list. Confirm halal details with the branch. Map data © OpenStreetMap contributors. City photography via Unsplash; other photo credits are shown on each photo.</p>
 </div></dialog>
 
 <dialog id="photoDlg"><div class="dlg"><img id="largePic" alt=""><p id="picCaption" style="margin:10px 0 4px"></p><a id="picCredit" class="fine" target="_blank" rel="noopener"></a>
@@ -1081,7 +1082,7 @@ function ensureMap(){if(map)return;
  map=L.map('leaflet',{zoomControl:false,attributionControl:true,zoomSnap:.25}).setView(META[st.city][3],12);
  L.control.zoom({position:'bottomright'}).addTo(map);layer=L.layerGroup().addTo(map)}
 function setTiles(){const dark=document.documentElement.dataset.dark==='yes';const mode=dark?'dark':'light';if(!map||mode===tileMode)return;tileMode=mode;if(tiles)tiles.remove();
- tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/'+(dark?'dark_all':'rastertiles/voyager')+'/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map)}
+ tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);$('leaflet').classList.toggle('darktiles',dark)}
 function mapEntries(){const dayIds=ids();return rows.filter(r=>r.city===st.city&&(!st.mapCat||r.cat===st.mapCat)&&(st.mapScope==='city'||dayIds.includes(stopId(r))))}
 function popup(r,num){return el('div',{class:'pop'},el('b',{text:(num?num+'. ':'')+r.place}),el('p',{text:areaName(r)+' · '+(CAT_LABEL[r.cat]||r.cat)+(r.done?' · Visited':'')}),
  el('div',{class:'row'},el('a',{class:'btn primary',href:dirUrl(r),target:'_blank',rel:'noopener'},'Directions'),el('button',{class:'btn',type:'button',onclick:()=>details(r)},'Details'),el('button',{class:'btn',type:'button',onclick:()=>assign(r)},'Plan')))}
@@ -1149,6 +1150,6 @@ storageNote();if(firstPlanned&&!plans[day]?.length)day=firstPlanned;render();
 </script>
 <script data-hosted>
 (async()=>{const s=document.getElementById('offline');try{if(!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost')throw 0;
- await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v7');
+ await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v8');
  if(!await c.match(new URL('./index.html',location.href)))throw 0;s.textContent='✓ Ready offline. Map areas you have viewed also work offline.'}catch{s.textContent='Offline setup incomplete · open the site online and reload.'}})();
 </script></body></html>
