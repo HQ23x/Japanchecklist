@@ -1296,6 +1296,6 @@ storageNote();if(!inTrip(day)||day<TRIP.arrive)day=(day<TRIP.arrive?TRIP.arrive:
 </script>
 <script data-hosted>
 (async()=>{const s=document.getElementById('offline');try{if(!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost')throw 0;
- await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v7');
+ await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v9');
  if(!await c.match(new URL('./index.html',location.href)))throw 0;s.textContent='✓ Ready offline. Map areas you have viewed also work offline.'}catch{s.textContent='Offline setup incomplete · open the site online and reload.'}})();
 </script></body></html>
