@@ -807,6 +807,11 @@ body:not([data-view=explore]) .tools{display:none}
 .tx-en{font-size:14px;color:#666;background:#f6f6f6;border-radius:12px;padding:10px 12px;margin:0 0 16px}
 .tx .row .btn{flex:1;background:#fff;color:#111;border-color:#ddd}.tx .row .btn.primary{background:#111;color:#fff;border-color:#111}
 
+@media(min-width:760px){.fab{width:auto!important;padding:0 20px!important}.fab span{display:inline!important}}
+.seg button{white-space:nowrap}
+@media(max-width:370px){.seg button{font-size:12px;padding:7px 2px}select.pill{font-size:12px}}
+dialog .toast{position:fixed}
+
 /* Hero */
 .hero{position:relative;border-radius:22px;overflow:hidden;background:#2b2a2e;color:#fff;min-height:clamp(210px,34vw,330px);display:flex;align-items:flex-end;box-shadow:var(--shadow)}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1136,6 +1141,7 @@ const ICON={
  route:'<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
  up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'};
+const okKid=x=>x!=null&&x!==false&&x!=='';function fill(node,...a){node.replaceChildren(...a.filter(okKid))}
 const svg=(n,cls='i')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class',cls);s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICON[n];return s};
 
 const seed=JSON.parse($('seed').textContent);
@@ -1183,7 +1189,7 @@ const point=r=>r.q||(r.lat!=null?r.lat+','+r.lng:mapQuery(r));
 const dirUrl=r=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(point(r));
 function routeUrl(stops){const pts=stops.map(point);const dest=pts.pop();let u='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest);if(pts.length)u+='&waypoints='+encodeURIComponent(pts.slice(0,9).join('|'));return u}
 function halal(r){const d=(r.diet||'').toLowerCase();if(!d)return null;if(/check|confirm/.test(d))return['warn','Check halal'];if(/not certified/.test(d))return['ok','Halal menu'];if(/certified/.test(d))return['ok','Halal certified'];if(/halal/.test(d))return['ok','Halal listed'];return['warn',r.diet]}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+function toast(msg){const t=$('toast');const dl=[...document.querySelectorAll('dialog[open]')].pop();(dl||document.body).append(t);t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
 const fmtDay=(d,o)=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',o);
 
 /* ---------- Photos ---------- */
@@ -1212,7 +1218,7 @@ function renderCountdown(){const td=japanDate(),c=$('countCard');
  for(const[n,a,b2]of segs){const len=daysBetween(a,b2)+1;bar.append(el('i',{style:'flex:'+len,class:td>b2?'past':(td>=a&&td<=b2?'now':'')}));lab.append(el('span',{style:'flex:'+len,text:n==='Flight'?'✈':n+' '+fmtDay(a,{day:'numeric'})+'–'+fmtDay(b2,{day:'numeric'})}))}
  const wd2=td<TRIP.arrive?TRIP.arrive:td,wc=td<TRIP.arrive?'Tokyo':(dayCity(td)||st.city),w=td<=TRIP.ret?wxFor(wc,wd2):null;
  c.replaceChildren(el('div',{class:'big'},String(big),el('small',{text:unit})),el('div',{},el('h2',{text:h}),el('p',{text:p}),w&&el('span',{class:'wx',title:w.lab},(td<TRIP.arrive?wc+' '+fmtDay(wd2,{weekday:'short'})+' · ':'')+wxText(w))),el('div',{class:'tl'},bar,lab));
- const hp=$('heroPrayer'),np=inTrip(td)&&td>=TRIP.arrive?nextPrayer(st.city):null;hp.hidden=!np;if(np)hp.textContent='Next prayer · '+np[0]+' '+np[1]+' ('+st.city+')'}
+ const pc=dayCity(td)||st.city,hp=$('heroPrayer'),np=inTrip(td)&&td>=TRIP.arrive?nextPrayer(pc):null;hp.hidden=!np;if(np)hp.textContent='Next prayer · '+np[0]+' '+np[1]+' ('+pc+')'}
 
 /* ---------- Explore ---------- */
 function renderExplore(){
@@ -1250,7 +1256,7 @@ function details(r){
  if(p.sample)googlePhoto(r).then(g=>{if(!g||!ph.isConnected)return;const im=ph.querySelector('img');im.onload=()=>{ph.querySelector('em')?.remove();ph.onclick=()=>openPhoto(r,g);ph.append(el('a',{class:'gcred',href:g.url||'https://maps.google.com',target:'_blank',rel:'noopener',onclick:e=>e.stopPropagation(),text:'Google Maps'+(g.by?' · '+g.by:'')}))};im.src=g.src;im.alt=r.place});
  const done=el('button',{class:'btn'+(r.done?' primary':''),type:'button',onclick:e=>{setDone(r,!r.done);if(r.done)celebrate(r,e.currentTarget);render();details(r)}},svg('check'),r.done?'Visited':'Mark visited');
  const ta=el('textarea',{id:'remTa',maxlength:600});ta.value=reminders[stopId(r)]||'';ta.placeholder=r.note||'Add a reminder';
- body.replaceChildren(el('div',{class:'grab'}),
+ fill(body,el('div',{class:'grab'}),
   el('div',{class:'dlg-h'},el('div',{},el('h2',{text:r.place}),el('p',{text:[r.area,r.city].filter(Boolean).join(' · ')})),el('button',{class:'iconbtn','aria-label':'Close',onclick:()=>$('details').close()},svg('x'))),
   ph,
   r.note&&el('p',{style:'margin:0 0 12px',text:r.note}),
@@ -1540,7 +1546,7 @@ const HOTELS=[
 const hotelOn=d=>HOTELS.find(h=>d>=h.from&&d<=h.to)||(d<HOTELS[0].from?HOTELS[0]:HOTELS[HOTELS.length-1]);
 function openTaxi(h){h=h||hotelOn(japanDate());$('txTabs').replaceChildren(...HOTELS.map(x=>el('button',{type:'button','aria-pressed':String(x===h),onclick:()=>openTaxi(x)},x.en.replace('The ','').replace(' by Hulic',''),el('br'),fmtDay(x.from,{day:'numeric'})+'–'+fmtDay(x.to,{day:'numeric',month:'short'}))));
  const q=encodeURIComponent(h.en+', '+h.addrEn);
- $('txBody').replaceChildren(el('p',{class:'tx-ask',lang:'ja',text:'このホテルまでお願いします。'}),el('p',{class:'tx-name',lang:'ja',text:h.ja}),el('p',{class:'tx-addr',lang:'ja',text:h.addr}),
+ fill($('txBody'),el('p',{class:'tx-ask',lang:'ja',text:'このホテルまでお願いします。'}),el('p',{class:'tx-name',lang:'ja',text:h.ja}),el('p',{class:'tx-addr',lang:'ja',text:h.addr}),
   h.tel&&el('p',{class:'tx-tel',text:'☎ '+h.tel}),el('p',{class:'tx-en',text:'"Please take us to this hotel." '+h.en+' · '+h.addrEn}),
   el('div',{class:'row'},h.tel&&el('a',{class:'btn',href:'tel:'+h.tel.replace(/-/g,'')},'Call hotel'),el('a',{class:'btn primary',href:'https://www.google.com/maps/dir/?api=1&destination='+q,target:'_blank',rel:'noopener'},'Directions back')));
  if(!$('taxiDlg').open)$('taxiDlg').showModal()}
@@ -1557,10 +1563,13 @@ document.querySelector('.hc-ans').onclick=e=>{const b=e.target.closest('button')
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})}
 
 refreshWx();refreshFx();addEventListener('online',()=>{refreshWx();refreshFx()});
+let lastDay=japanDate();
+function wake(){refreshWx();refreshFx();const t=japanDate();if(t!==lastDay){lastDay=t;if(inTrip(t)){day=t;const c=legCity(t);if(c&&t>=TRIP.arrive)st.city=c}render()}else renderCountdown()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});setInterval(wake,15*60*1000);
 storageNote();if(!inTrip(day)||day<TRIP.arrive)day=(day<TRIP.arrive?TRIP.arrive:day);if(firstPlanned&&!plans[day]?.length&&!inTrip(japanDate()))day=firstPlanned<TRIP.arrive?firstPlanned:day;render();
 </script>
 <script data-hosted>
 (async()=>{const s=document.getElementById('offline');try{if(!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost')throw 0;
- await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v16');
+ await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v17');
  if(!await c.match(new URL('./index.html',location.href)))throw 0;s.textContent='✓ Ready offline. Map areas you have viewed also work offline.'}catch{s.textContent='Offline setup incomplete · open the site online and reload.'}})();
 </script></body></html>
