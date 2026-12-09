@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix='japan-trip:'+scope+':';
-const version=prefix+'v20';
+const version=prefix+'v21';
 const tilesCache=prefix+'tiles';
 const files=['index.html','manifest.webmanifest','japan-torii-180.png','japan-torii-192.png','japan-torii-512.png'];
 const imageHosts=['upload.wikimedia.org','tokyolocalguide.com'];
@@ -25,7 +25,7 @@ self.addEventListener('fetch',event=>{
  // Page: network first so updates show up, cache when offline
  if(req.mode==='navigate'&&req.url.startsWith(scope)){
   event.respondWith((async()=>{const cache=await caches.open(version);const page=new URL('index.html',scope);
-   try{const res=await fetch(req);if(res.ok)await cache.put(page,res.clone());return res}
+   try{const res=await fetch(req.url,{cache:'no-cache',credentials:'same-origin'});if(res.ok)await cache.put(page,res.clone());return res}
    catch{return await cache.match(page)||Response.error()}})());
   return;
  }
