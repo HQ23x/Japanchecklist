@@ -1059,6 +1059,8 @@ body:not([data-view=explore]) .fab{display:none}
 <div class="row"><button class="btn" id="saveCopy"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Download backup copy</button>
 <a class="btn ghost" href="https://share.google/L7N5xZ8Wz1lft4W3A" target="_blank" rel="noopener">Original Google list ↗</a></div>
 <p class="fine" id="offline" role="status">Checking offline access…</p></fieldset>
+<fieldset><legend>App</legend><button class="btn primary" id="refreshApp" style="width:100%"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Refresh app</button>
+<p class="fine" style="margin-top:8px">Gets the newest version. Your ticks, plans and memories stay. Version 22</p></fieldset>
 <p class="fine">Dietary notes come from your original list. Confirm halal details with the branch. Map data © Google and © OpenStreetMap contributors (offline map). City photography via Unsplash; other photo credits are shown on each photo.</p>
 </div></dialog>
 
@@ -1559,6 +1561,12 @@ $('hcEnBtn').onclick=()=>{const on=$('hcEn').hidden;$('hcEn').hidden=!on;$('hcEn
 document.querySelector('.hc-ans').onclick=e=>{const b=e.target.closest('button');if(!b)return;const bad=b.dataset.a==='bad',r=$('hcRes');r.className='hc-res on '+(bad?'bad':'good');
  r.replaceChildren(bad?'They said it contains something on the list. Don’t eat it.':'They said it contains none of these.',el('br'),el('button',{type:'button',text:'Reset',onclick:()=>{r.className='hc-res'}}));r.scrollIntoView({block:'nearest',behavior:'smooth'})};
 
+/* ---------- Refresh ---------- */
+$('refreshApp').onclick=async()=>{if(!navigator.onLine)return toast('You’re offline. Try again with internet.');const b=$('refreshApp');b.disabled=true;b.lastChild.textContent='Refreshing…';
+ try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update();const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('japan-trip:')&&!k.endsWith(':tiles')).map(k=>caches.delete(k)))}catch{}
+ location.replace(location.pathname+'?r='+Date.now())};
+if(/[?&]r=\d/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('Updated to the latest version'),400)}
+
 /* ---------- Dialog helpers ---------- */
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})}
 
@@ -1570,6 +1578,6 @@ storageNote();if(!inTrip(day)||day<TRIP.arrive)day=(day<TRIP.arrive?TRIP.arrive:
 </script>
 <script data-hosted>
 (async()=>{const s=document.getElementById('offline');try{if(!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost')throw 0;
- const had=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});reg.update?.();await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v21');
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});reg.update?.();await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v22');
  if(!await c.match(new URL('./index.html',location.href)))throw 0;s.textContent='✓ Ready offline. Map areas you have viewed also work offline.'}catch{s.textContent='Offline setup incomplete · open the site online and reload.'}})();
 </script></body></html>
