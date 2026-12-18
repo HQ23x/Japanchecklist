@@ -1379,7 +1379,7 @@ body[data-view=explore] .dock div{grid-template-columns:repeat(5,1fr)}
 <div class="row"><button class="btn" id="saveCopy"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Download backup copy</button>
 <a class="btn ghost" href="https://share.google/L7N5xZ8Wz1lft4W3A" target="_blank" rel="noopener">Original Google list</a></div>
 <p class="fine" id="offline" role="status">Checking offline access…</p></fieldset><fieldset><legend>App</legend><button class="btn primary" id="refreshApp" style="width:100%"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>Refresh app</button>
-<p class="fine" style="margin-top:8px">Gets the newest version. Your ticks, plans and memories stay. Version 27</p></fieldset>
+<p class="fine" style="margin-top:8px">Gets the newest version. Your ticks, plans and memories stay. Version 28</p></fieldset>
 
 <p class="fine">Dietary notes come from your original list. Confirm halal details with the branch. Map data © Google and © OpenStreetMap contributors (offline map). City photography via Unsplash; other photo credits are shown on each photo.</p>
 </div></dialog>
@@ -1761,21 +1761,20 @@ function envelope(b,token){
  const pass=el('input',{id:'secretNote',type:'password',required:true,placeholder:'One word','aria-label':'One word',autocomplete:'off',autocapitalize:'none',spellcheck:'false'});
  const msg=el('div',{class:'unlockMsg',role:'status'});
  const go=el('button',{class:'btn primary',type:'submit',text:'Open my letter'});
- const sound=el('input',{type:'checkbox',checked:true});
- const form=el('form',{class:'sealed',autocomplete:'off'},el('div',{class:'postmark',text:'Japan  ·  December 2026'}),pic,el('h2',{text:'For my wife'}),el('p',{text:'This time, I wrote you a little note.'}),pass,el('label',{},sound,el('span',{lang:'ar',dir:'rtl',text:'راشد الماجد  ·  يسألوني'})),el('small',{text:'Play our song when the letter opens'}),go,msg);
+ const form=el('form',{class:'sealed',autocomplete:'off'},el('div',{class:'postmark',text:'Japan  ·  December 2026'}),pic,el('h2',{text:'For my wife'}),el('p',{text:'This time, I wrote you a little note.'}),pass,go,msg);
  const hint=el('details',{class:'clue'},el('summary',{text:'A little hint'}),el('p',{text:'If you asked me how long I’d choose you, what would my answer be?'}),el('small',{text:'One word, seven letters.'}));
- pass.after(hint);b.append(form);fetchTrack().catch(()=>{});
+ hint.style.marginBottom='12px';pass.after(hint);b.append(form);fetchTrack().catch(()=>{});
  form.onsubmit=async e=>{
  e.preventDefault();if(go.disabled)return;
  if(!window.crypto?.subtle){msg.textContent='Open the site in Safari or Chrome over HTTPS.';return}
  go.disabled=true;msg.textContent='';go.textContent='Opening…';
  try{
- if(sound.checked)readyTrack();const [k,note]=await unlockNote(pass.value);
+ readyTrack();const [k,note]=await unlockNote(pass.value);
  if(token!==sealPage||!$('recapDlg').open)return;
  pass.value='';pic.classList.add('unfolded');
  if(!calm.matches)await new Promise(resolve=>setTimeout(resolve,500));
  if(token!==sealPage||!$('recapDlg').open)return;
- lockKey=k;love=note;openRecap('letter',sound.checked)
+ lockKey=k;love=note;openRecap('letter',true)
  }catch{stopTrack();pass.value='';msg.textContent='That code didn’t open the letter. Try again.';go.disabled=false;go.textContent='Open my letter';pass.focus()}
  }
 }
@@ -2186,7 +2185,7 @@ giftLink();addEventListener('hashchange',giftLink);
 </script>
 <script data-hosted>
 (async()=>{const s=document.getElementById('offline');try{if(!('serviceWorker' in navigator)||location.protocol!=='https:'&&location.hostname!=='localhost')throw 0;
- const had=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});reg.update?.();await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v27');
+ const had=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});reg.update?.();await navigator.serviceWorker.ready;const c=await caches.open('japan-trip:'+new URL('./',location.href).href+':v28');
  if(!await c.match(new URL('./index.html',location.href)))throw 0;s.textContent='✓ Ready offline. Map areas you have viewed also work offline.'}catch{s.textContent='Offline setup incomplete · open the site online and reload.'}})();
 </script></body></html>
 

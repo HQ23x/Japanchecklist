@@ -1,6 +1,6 @@
 const scope=self.registration.scope;
 const prefix='japan-trip:'+scope+':';
-const version=prefix+'v27';
+const version=prefix+'v28';
 const tilesCache=prefix+'tiles';
 const files=['our-song.bin','index.html','manifest.webmanifest','japan-torii-180.png','japan-torii-192.png','japan-torii-512.png'];
 const imageHosts=['upload.wikimedia.org','tokyolocalguide.com'];
